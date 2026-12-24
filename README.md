@@ -17,3 +17,7 @@ Throughput FPS is 1000 divided by mean frame duration. Slowest 1% FPS is 1000 di
 Frameaudit reads existing capture files only: it does not attach to games, alter game memory, bypass anti-cheat, or measure hardware directly. Example data are synthetic.
 
 Python 3.10+, MIT license.
+
+## Source and security
+
+The source code, tests and MIT license are publicly available in this repository. No separate executable installer is required for the documented source-based workflow. Review [SECURITY.md](SECURITY.md) for the program's access and security limitations. Run the test suite locally before use; independent security review has not been established.
