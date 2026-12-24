@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="assets/cover.png" width="100%" alt="frameaudit research project cover" />
-</p>
-
 # frameaudit
 
 Offline frame-time analysis for rendering engineers, game development and performance QA. Compare ordered captures from two builds, quantify stutter episodes, and enforce predeclared regression thresholds. No game hooks, drivers, network services or runtime dependencies.
@@ -40,8 +36,6 @@ See [measurement protocol](docs/methodology.md) for definitions, reproducibility
 
 The implementation, tests and MIT license are publicly available. No executable installer is required. See [SECURITY.md](SECURITY.md). Independent security review has not been established. The capture limit is two million frames; input processing and sorting consume memory proportional to capture size.
 
-## Actual command-line output
+## Example output
 
-![Captured output from a real execution of the CLI](assets/cli-preview.png)
-
-This image renders an excerpt of actual output, not a separate graphical interface. [Full captured output](assets/cli-output.txt) · [Reproduction script and example fixtures](https://github.com/begovicy/begovicy/blob/main/tools/capture_cli.py). The capture uses public or fabricated example inputs; temporary directory paths are redacted.
+[Captured CLI output](assets/cli-output.txt) from the documented example. [Reproduction script](https://github.com/begovicy/begovicy/blob/main/tools/capture_cli.py).
