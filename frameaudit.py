@@ -9,8 +9,10 @@ import statistics
 import struct
 import sys
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 MAX_FRAMES = 2_000_000
+MIN_FRAME_MS = 1e-6
+MAX_EPISODES = 10
 DEFAULT_BUDGETS = (1000/60, 1000/30, 50)
 
 def percentile(sorted_values, q):
@@ -24,7 +26,7 @@ def percentile(sorted_values, q):
 def _capture(values):
     result = []
     for v in values:
-        if type(v) not in (float,int) or not 0 < v <= 1_000_000 or not math.isfinite(v):
+        if type(v) not in (float,int) or not MIN_FRAME_MS <= v <= 1_000_000 or not math.isfinite(v):
             raise ValueError("frame times must be finite positive milliseconds")
         if len(result) >= MAX_FRAMES:
             raise ValueError("capture exceeds frame limit")
@@ -36,20 +38,40 @@ def _capture(values):
 def _budget_profile(values, budget):
     count = episodes = longest = run = 0
     overrun = over_time = 0.0
-    for v in values:
+    elapsed = episode_start = duration = excess = peak = 0.0
+    first = 0
+    top = []
+    def finish(end):
+        nonlocal longest
+        longest = max(longest, run)
+        top.append({"first_frame":first,"last_frame":end,"frames":run,
+                    "start_ms":episode_start,"duration_ms":duration,
+                    "overrun_ms":excess,"peak_ms":peak})
+        top.sort(key=lambda e:(-e["overrun_ms"],e["first_frame"]))
+        del top[MAX_EPISODES:]
+    for i,v in enumerate(values,1):
         if v > budget:
             count += 1
             overrun += v-budget
             over_time += v
             if run == 0:
                 episodes += 1
+                first = i
+                episode_start = elapsed
+                duration = excess = peak = 0.0
             run += 1
-            longest = max(longest,run)
-        else:
+            duration += v
+            excess += v-budget
+            peak = max(peak,v)
+        elif run:
+            finish(i-1)
             run = 0
+        elapsed += v
+    if run:finish(len(values))
     return {"ms":budget,"over_count":count,"over_fraction":count/len(values),
             "overrun_ms":overrun,"over_budget_time_fraction":over_time/math.fsum(values),
-            "episodes":episodes,"longest_episode_frames":longest}
+            "episodes":episodes,"longest_episode_frames":longest,
+            "worst_episodes":top,"episodes_truncated":episodes>MAX_EPISODES}
 
 def summarize(values, budgets=DEFAULT_BUDGETS):
     values = _capture(values)
@@ -121,7 +143,7 @@ def load_csv(path, column, unit="ms"):
         for i,row in enumerate(reader,2):
             try:
                 v=float(row[column])*scales[unit]
-                if not math.isfinite(v) or not 0<v<=1_000_000:
+                if not math.isfinite(v) or not MIN_FRAME_MS<=v<=1_000_000:
                     raise ValueError("invalid frame time")
                 yield v
             except (TypeError,ValueError,OverflowError) as exc:

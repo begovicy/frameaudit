@@ -39,3 +39,7 @@ The implementation, tests and MIT license are publicly available. No executable 
 ## Example output
 
 [Captured CLI output](assets/cli-output.txt) from the documented example. [Reproduction script](https://github.com/begovicy/begovicy/blob/main/tools/capture_cli.py).
+
+### Episode-level performance investigation
+
+For each frame budget, the report now includes the ten worst contiguous over-budget episodes ranked by excess milliseconds, with ties resolved by frame order. Each episode has one-based first and last frame numbers, elapsed start time, duration, excess and peak. The total episode count is always reported even when the list is truncated. Frame times below 0.000001 ms are rejected as outside the supported capture range. These are offline measurements from supplied CSV, not a game overlay or a claim of real-time FPS improvement.

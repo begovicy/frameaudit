@@ -14,6 +14,22 @@ class FrameTests(unittest.TestCase):
         self.assertEqual(r["max_ms"],100)
         self.assertEqual(r["slowest_1pct_fps"],10)
         self.assertEqual(r["budgets"][0]["over_count"],1)
+    def test_episode_ranking_and_timeline(self):
+        v=[10,20,30,10,80,10,25,25]
+        r=summarize(v,[16])["budgets"][0]
+        self.assertEqual(r["episodes"],3)
+        self.assertEqual(r["longest_episode_frames"],2)
+        a,b,c=r["worst_episodes"]
+        self.assertEqual((a["first_frame"],a["last_frame"],a["start_ms"],a["duration_ms"],a["overrun_ms"]),(5,5,70,80,64))
+        self.assertEqual((b["first_frame"],b["last_frame"],b["overrun_ms"]),(2,3,18))
+        self.assertEqual((c["first_frame"],c["last_frame"],c["overrun_ms"]),(7,8,18))
+    def test_episode_output_bounded(self):
+        r=summarize([1,20]*25,[10])["budgets"][0]
+        self.assertTrue(r["episodes_truncated"])
+        self.assertEqual(len(r["worst_episodes"]),10)
+        self.assertEqual(r["worst_episodes"][-1]["first_frame"],20)
+    def test_unrepresentable_timing_rejected(self):
+        with self.assertRaises(ValueError):summarize([5e-324])
     def test_percentile(self):
         self.assertEqual(percentile([10,20],.5),15)
     def test_invalid(self):
