@@ -1,23 +1,37 @@
 # frameaudit
 
-**Turn frame-time captures into actionable performance metrics.**
+Offline frame-time analysis for rendering engineers, game development and performance QA. Compare ordered captures from two builds, quantify stutter episodes, and enforce predeclared regression thresholds. No game hooks, drivers, network services or runtime dependencies.
 
-A dependency-free offline Python CLI for game developers, rendering engineers and performance QA. Analyze CSV frame-time captures or compare a candidate build with a baseline.
+## Quick start
+
+Python 3.10+.
 
 ```sh
 python frameaudit.py examples/frames.csv
-python frameaudit.py new.csv --baseline old.csv --column frame_ms
+python frameaudit.py examples/candidate.csv --baseline examples/baseline.csv --max-p99-regression-pct 10
 python -m unittest -v
 ```
 
-Input: one positive finite frame duration in milliseconds per CSV row (column defaults to frame_ms). Output: JSON containing frame count, mean, median, p95, p99, maximum, throughput FPS, slowest 1% FPS, and frame budget exceedance counts.
+The comparison example intentionally fails its gate. Exit code 0 means a valid report and any gates passed, 1 means regression gate failed, and 2 means invalid input or an I/O error.
 
-Throughput FPS is 1000 divided by mean frame duration. Slowest 1% FPS is 1000 divided by the mean duration of the slowest ceil(1% of N) frames; other tools may use different definitions. Percentiles use linear interpolation. Baseline comparisons are descriptive, not statistical significance tests. Use identical workloads and capture settings; small captures are noisy.
+CSV files contain one positive finite duration per row, default column frame_ms. Use --column for another header and --unit ms/us/s for its time unit. Default budgets correspond to 60 FPS, 30 FPS and 20 FPS. Supply repeated --budget-ms options for other budgets. Reports go to stdout by default; --output creates a new JSON file without overwriting existing files.
 
-Frameaudit reads existing capture files only: it does not attach to games, alter game memory, bypass anti-cheat, or measure hardware directly. Example data are synthetic.
+## Metrics
 
-Python 3.10+, MIT license.
+| Metric | Meaning |
+| --- | --- |
+| p95/p99, mean, median | Frame-duration distribution |
+| MAD | Robust dispersion around median |
+| throughput FPS | 1000 / mean duration |
+| slowest 1% FPS | 1000 / mean duration of slowest ceil(1% of frames) |
+| budget episodes | Contiguous runs exceeding a duration threshold |
+| over-budget time fraction | Fraction of elapsed capture time spent in over-budget frames |
+| capture SHA-256 | Digest of ordered normalized durations |
+
+Baseline comparison returns absolute and relative changes plus budget exceedance differences in percentage points. Optional gates: --max-mean-regression-pct, --max-p99-regression-pct, --max-fps-drop-pct and --max-low-fps-drop-pct. A valid report is emitted even when a gate fails.
+
+See [measurement protocol](docs/methodology.md) for definitions, reproducibility and limitations. This is a descriptive analysis tool, not a benchmark capture system, and the example data are synthetic.
 
 ## Source and security
 
-The source code, tests and MIT license are publicly available in this repository. No separate executable installer is required for the documented source-based workflow. Review [SECURITY.md](SECURITY.md) for the program's access and security limitations. Run the test suite locally before use; independent security review has not been established.
+The implementation, tests and MIT license are publicly available. No executable installer is required. See [SECURITY.md](SECURITY.md). Independent security review has not been established. The capture limit is two million frames; input processing and sorting consume memory proportional to capture size.

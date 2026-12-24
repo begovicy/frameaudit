@@ -1,0 +1,128 @@
+{
+  "version": "0.2.0",
+  "candidate": {
+    "frames": 8,
+    "capture_sha256": "41cccb3d12e45ba7600c313988c0279a260f27866d5fd4041f8abfb3faa2e6e6",
+    "duration_ms": 115.0,
+    "mean_ms": 14.375,
+    "median_ms": 10.0,
+    "mad_ms": 0.0,
+    "p95_ms": 28.249999999999996,
+    "p99_ms": 29.65,
+    "max_ms": 30.0,
+    "throughput_fps": 69.56521739130434,
+    "slowest_1pct_fps": 33.333333333333336,
+    "budgets": [
+      {
+        "ms": 16.666666666666668,
+        "over_count": 2,
+        "over_fraction": 0.25,
+        "overrun_ms": 21.666666666666664,
+        "over_budget_time_fraction": 0.4782608695652174,
+        "episodes": 1,
+        "longest_episode_frames": 2
+      },
+      {
+        "ms": 33.333333333333336,
+        "over_count": 0,
+        "over_fraction": 0.0,
+        "overrun_ms": 0.0,
+        "over_budget_time_fraction": 0.0,
+        "episodes": 0,
+        "longest_episode_frames": 0
+      },
+      {
+        "ms": 50,
+        "over_count": 0,
+        "over_fraction": 0.0,
+        "overrun_ms": 0.0,
+        "over_budget_time_fraction": 0.0,
+        "episodes": 0,
+        "longest_episode_frames": 0
+      }
+    ]
+  },
+  "baseline": {
+    "frames": 8,
+    "capture_sha256": "d61f1ea66526b0a4e473d3de5c8a1025bc589e95545dea842eeaec1680f22d52",
+    "duration_ms": 80.0,
+    "mean_ms": 10.0,
+    "median_ms": 10.0,
+    "mad_ms": 0.0,
+    "p95_ms": 10.0,
+    "p99_ms": 10.0,
+    "max_ms": 10.0,
+    "throughput_fps": 100.0,
+    "slowest_1pct_fps": 100.0,
+    "budgets": [
+      {
+        "ms": 16.666666666666668,
+        "over_count": 0,
+        "over_fraction": 0.0,
+        "overrun_ms": 0.0,
+        "over_budget_time_fraction": 0.0,
+        "episodes": 0,
+        "longest_episode_frames": 0
+      },
+      {
+        "ms": 33.333333333333336,
+        "over_count": 0,
+        "over_fraction": 0.0,
+        "overrun_ms": 0.0,
+        "over_budget_time_fraction": 0.0,
+        "episodes": 0,
+        "longest_episode_frames": 0
+      },
+      {
+        "ms": 50,
+        "over_count": 0,
+        "over_fraction": 0.0,
+        "overrun_ms": 0.0,
+        "over_budget_time_fraction": 0.0,
+        "episodes": 0,
+        "longest_episode_frames": 0
+      }
+    ]
+  },
+  "delta": {
+    "mean_ms": 4.375,
+    "p99_ms": 19.65,
+    "throughput_fps": -30.434782608695656,
+    "slowest_1pct_fps": -66.66666666666666
+  },
+  "relative_change_pct": {
+    "mean_ms": 43.75,
+    "p99_ms": 196.5,
+    "throughput_fps": -30.434782608695656,
+    "slowest_1pct_fps": -66.66666666666666
+  },
+  "budget_delta": [
+    {
+      "ms": 16.666666666666668,
+      "over_fraction_delta_pp": 25.0,
+      "over_budget_time_delta_pp": 47.82608695652174
+    },
+    {
+      "ms": 33.333333333333336,
+      "over_fraction_delta_pp": 0.0,
+      "over_budget_time_delta_pp": 0.0
+    },
+    {
+      "ms": 50,
+      "over_fraction_delta_pp": 0.0,
+      "over_budget_time_delta_pp": 0.0
+    }
+  ],
+  "gates": [
+    {
+      "gate": "max_p99_regression_pct",
+      "limit_pct": 10.0,
+      "observed_regression_pct": 196.5,
+      "passed": false
+    }
+  ],
+  "passed": false,
+  "warnings": [
+    "Fewer than 1000 frames in a capture: tail metrics may be unstable."
+  ]
+}
