@@ -101,6 +101,23 @@ def summarize(values, budgets=DEFAULT_BUDGETS):
         "budgets":[_budget_profile(values,b) for b in budgets]
     }
 
+def timeline(values,budget,bins=120):
+    """Partition ordered frames into nonempty contiguous bins without losing peaks."""
+    if type(bins) is not int or not 1<=bins<=400:
+        raise ValueError("timeline bins must be an integer in [1, 400]")
+    if type(budget) not in (int,float) or not math.isfinite(budget) or budget<=0:
+        raise ValueError("timeline budget must be finite and positive")
+    values=_capture(values)
+    n=len(values);count=min(bins,n);elapsed=0.0;out=[]
+    for i in range(count):
+        first=i*n//count;last=(i+1)*n//count
+        chunk=values[first:last];duration=math.fsum(chunk)
+        out.append({"first_frame":first+1,"last_frame":last,"start_ms":elapsed,
+                    "duration_ms":duration,"mean_ms":duration/len(chunk),
+                    "peak_ms":max(chunk),"over_count":sum(v>budget for v in chunk)})
+        elapsed+=duration
+    return out
+
 def compare(candidate, baseline, gates=None):
     metrics = ("mean_ms","p99_ms","throughput_fps","slowest_1pct_fps")
     if [x["ms"] for x in candidate["budgets"]] != [x["ms"] for x in baseline["budgets"]]:

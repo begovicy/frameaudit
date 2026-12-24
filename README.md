@@ -57,3 +57,18 @@ For each frame budget, the report now includes the ten worst contiguous over-bud
 ### Budget regression gate
 
 Use --max-over-budget-regression-pp 5 with --baseline to fail a comparison if the share of over-budget frames increases by more than five percentage points at any configured budget. Each budget is checked separately. Comparison JSON also reports the change in episode count, longest episode length and cumulative excess milliseconds. This compares supplied offline traces; it does not establish causation or improve in-game FPS.
+
+### Bounded timeline report
+
+Generate a portable, offline HTML comparison of two frame-time CSV captures:
+
+    python report_html.py examples/candidate.csv --baseline examples/baseline.csv --budget-ms 16.667 --output report.html
+
+The report partitions each capture independently into up to 400 contiguous bins. Peak values and counts are retained within each bin. The horizontal axis is normalized frame index, not synchronized wall-clock time. Expand the per-capture tables for exact frame ranges and elapsed start times. The HTML contains no scripts, external resources or raw file paths. Existing output files are never overwritten. Synthetic example data do not establish game or hardware performance.
+
+
+![Actual offline HTML timeline comparison](docs/timeline-demo.gif)
+
+[MP4 walkthrough](docs/timeline-demo.mp4) | [Report screenshot](docs/timeline-report.png)
+
+Reproduce the browser walkthrough with Playwright, Chromium and FFmpeg installed: python tools/record_timeline.py.
