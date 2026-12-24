@@ -110,13 +110,26 @@ def compare(candidate, baseline, gates=None):
     budget_delta = []
     for c,b in zip(candidate["budgets"],baseline["budgets"]):
         budget_delta.append({"ms":c["ms"],"over_fraction_delta_pp":100*(c["over_fraction"]-b["over_fraction"]),
-                             "over_budget_time_delta_pp":100*(c["over_budget_time_fraction"]-b["over_budget_time_fraction"])})
+                             "over_budget_time_delta_pp":100*(c["over_budget_time_fraction"]-b["over_budget_time_fraction"]),
+                             "episode_count_delta":c["episodes"]-b["episodes"],
+                             "longest_episode_frames_delta":c["longest_episode_frames"]-b["longest_episode_frames"],
+                             "overrun_ms_delta":c["overrun_ms"]-b["overrun_ms"]})
     checks = []
     if gates:
         allowed={"max_mean_regression_pct":"mean_ms","max_p99_regression_pct":"p99_ms",
                  "max_fps_drop_pct":"throughput_fps","max_low_fps_drop_pct":"slowest_1pct_fps"}
         for key,limit in gates.items():
-            if key not in allowed or type(limit) not in (float,int) or not math.isfinite(limit) or limit<0:
+            if type(limit) not in (float,int) or not math.isfinite(limit) or limit<0:
+                raise ValueError("invalid regression gate")
+            if key=="max_over_budget_regression_pp":
+                if limit>100:raise ValueError("percentage-point gate must be in [0, 100]")
+                for d in budget_delta:
+                    observed=d["over_fraction_delta_pp"]
+                    checks.append({"gate":key,"budget_ms":d["ms"],"limit_pp":limit,
+                                   "observed_regression_pp":observed,
+                                   "passed":observed<=limit or math.isclose(observed,limit,rel_tol=1e-12,abs_tol=1e-12)})
+                continue
+            if key not in allowed:
                 raise ValueError("invalid regression gate")
             observed=relative[allowed[key]]
             if key in ("max_fps_drop_pct","max_low_fps_drop_pct"):
@@ -161,10 +174,11 @@ def main(argv=None):
     parser.add_argument("--max-p99-regression-pct",type=float)
     parser.add_argument("--max-fps-drop-pct",type=float)
     parser.add_argument("--max-low-fps-drop-pct",type=float)
+    parser.add_argument("--max-over-budget-regression-pp",type=float,help="maximum increase in over-budget frame share in percentage points, for every budget")
     parser.add_argument("--output",type=Path,help="write a new JSON report; never overwrite")
     args=parser.parse_args(argv)
     try:
-        gates={key:getattr(args,key) for key in ("max_mean_regression_pct","max_p99_regression_pct","max_fps_drop_pct","max_low_fps_drop_pct") if getattr(args,key) is not None}
+        gates={key:getattr(args,key) for key in ("max_mean_regression_pct","max_p99_regression_pct","max_fps_drop_pct","max_low_fps_drop_pct","max_over_budget_regression_pp") if getattr(args,key) is not None}
         if gates and not args.baseline:
             raise ValueError("regression gates require a baseline")
         budgets=args.budgets or DEFAULT_BUDGETS

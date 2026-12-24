@@ -1,9 +1,26 @@
 import tempfile
 import unittest
 from pathlib import Path
-from frameaudit import summarize, percentile, load_csv
+from frameaudit import summarize, percentile, load_csv, compare
 
 class FrameTests(unittest.TestCase):
+    def test_budget_regression_gate(self):
+        baseline=summarize([10,10,20,10],[16])
+        candidate=summarize([20,20,20,10],[16])
+        report=compare(candidate,baseline,{"max_over_budget_regression_pp":20})
+        self.assertFalse(report["passed"])
+        self.assertEqual(report["gates"][0]["budget_ms"],16)
+        self.assertAlmostEqual(report["gates"][0]["observed_regression_pp"],50)
+        self.assertEqual(report["budget_delta"][0]["episode_count_delta"],0)
+        self.assertEqual(report["budget_delta"][0]["longest_episode_frames_delta"],2)
+        self.assertEqual(report["budget_delta"][0]["overrun_ms_delta"],8)
+        self.assertTrue(compare(candidate,baseline,{"max_over_budget_regression_pp":50})["passed"])
+    def test_budget_gate_all_budgets(self):
+        baseline=summarize([10,10,10,10],[16,33])
+        candidate=summarize([20,20,10,10],[16,33])
+        report=compare(candidate,baseline,{"max_over_budget_regression_pp":10})
+        self.assertEqual([g["passed"] for g in report["gates"]],[False,True])
+        self.assertFalse(report["passed"])
     def test_constant(self):
         r=summarize([10]*100)
         self.assertEqual(r["throughput_fps"],100)
