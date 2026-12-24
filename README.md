@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/cover.png" width="100%" alt="frameaudit research project cover" />
+</p>
+
 # frameaudit
 
 Offline frame-time analysis for rendering engineers, game development and performance QA. Compare ordered captures from two builds, quantify stutter episodes, and enforce predeclared regression thresholds. No game hooks, drivers, network services or runtime dependencies.
