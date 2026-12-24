@@ -39,3 +39,9 @@ See [measurement protocol](docs/methodology.md) for definitions, reproducibility
 ## Source and security
 
 The implementation, tests and MIT license are publicly available. No executable installer is required. See [SECURITY.md](SECURITY.md). Independent security review has not been established. The capture limit is two million frames; input processing and sorting consume memory proportional to capture size.
+
+## Actual command-line output
+
+![Captured output from a real execution of the CLI](assets/cli-preview.png)
+
+This image renders an excerpt of actual output, not a separate graphical interface. [Full captured output](assets/cli-output.txt) · [Reproduction script and example fixtures](https://github.com/begovicy/begovicy/blob/main/tools/capture_cli.py). The capture uses public or fabricated example inputs; temporary directory paths are redacted.
